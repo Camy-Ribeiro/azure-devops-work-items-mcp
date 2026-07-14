@@ -118,7 +118,7 @@ def ado_list_work_items(
         f"WHERE {' AND '.join(conditions)} "
         "ORDER BY [System.ChangedDate] DESC"
     )
-    ids = client.query_wiql(wiql)[:top]
+    ids = client.query_wiql(wiql, top=top)
     items = client.get_work_items_batch(ids)
     return [_simplify(item) for item in items]
 

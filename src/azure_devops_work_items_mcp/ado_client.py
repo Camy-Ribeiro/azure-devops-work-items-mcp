@@ -53,9 +53,15 @@ class AdoClient:
         _raise_with_body(resp)
         return resp.json()
 
-    def query_wiql(self, wiql: str) -> list:
+    def query_wiql(self, wiql: str, top: Optional[int] = None) -> list:
         url = f"{self.base_url}/wit/wiql"
         params = {"api-version": API_VERSION}
+        if top is not None:
+            # Cap server-side via $top — without this, Azure DevOps evaluates
+            # the *entire* unbounded result set before any client-side
+            # slicing happens, and errors out past 20,000 matches even if
+            # the caller only wanted a handful of results.
+            params["$top"] = top
         resp = requests.post(
             url, headers=self.headers, params=params, json={"query": wiql}, timeout=30
         )
